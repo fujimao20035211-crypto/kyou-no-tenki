@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#dff6ff">
+  <title>きょうのてんき</title>
+
+  <style>
+    :root {
+      --sky: #dff6ff;
+      --card: #ffffff;
+      --orange: #ff9300;
+      --orange-dark: #d85c00;
+      --text: #263238;
+      --soft-text: #5f6b70;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    body {
+      min-height: 100dvh;
+      padding: clamp(10px, 2vw, 24px);
+      font-family:
+        "M PLUS Rounded 1c",
+        "Hiragino Maru Gothic ProN",
+        "Yu Gothic",
+        "Meiryo",
+        sans-serif;
+      color: var(--text);
+      background: var(--sky);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.5s ease;
+    }
+
+    .app {
+      width: min(96vw, 1180px);
+      height: min(94dvh, 720px);
+      padding: clamp(16px, 3vh, 30px) clamp(18px, 4vw, 48px);
+      background: var(--card);
+      border: 6px solid rgba(255,255,255,0.95);
+      border-radius: clamp(24px, 4vw, 44px);
+      box-shadow: 0 14px 34px rgba(30, 90, 110, 0.16);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .header {
+      width: 100%;
+    }
+
+    h1 {
+      margin: 0 0 clamp(8px, 1.4vh, 14px);
+      color: #f36c00;
+      font-size: clamp(2rem, 5vw, 4rem);
+      line-height: 1.1;
+      letter-spacing: 0.08em;
+    }
+
+    .header-info {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: clamp(10px, 2vw, 22px);
+    }
+
+    .location,
+    .date {
+      padding: 8px 22px;
+      border-radius: 999px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .location {
+      color: #d65700;
+      background: #fff0d7;
+      font-size: clamp(1.05rem, 2.4vw, 1.65rem);
+    }
+
+    .date {
+      color: #526168;
+      background: #edf8fc;
+      font-size: clamp(1rem, 2.2vw, 1.5rem);
+    }
+
+    .start-area {
+      width: 100%;
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .check-button {
+      width: min(78vw, 650px);
+      min-height: 92px;
+      padding: 18px 26px;
+      border: 0;
+      border-radius: 999px;
+      color: white;
+      background: var(--orange);
+      box-shadow: 0 10px 0 var(--orange-dark);
+      font: inherit;
+      font-weight: 800;
+      font-size: clamp(1.8rem, 4.4vw, 3.4rem);
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .check-button:active {
+      transform: translateY(6px);
+      box-shadow: 0 4px 0 var(--orange-dark);
+    }
+
+    .check-button:disabled {
+      background: #b0bec5;
+      box-shadow: 0 8px 0 #78909c;
+      cursor: wait;
+    }
+
+    .guide {
+      margin: clamp(18px, 3vh, 28px) 0 0;
+      color: var(--soft-text);
+      font-size: clamp(1.25rem, 2.8vw, 2rem);
+      font-weight: 700;
+    }
+
+    .result-area {
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .weather-icon {
+      width: min(50vh, 410px);
+      height: min(50vh, 410px);
+      min-width: 250px;
+      min-height: 250px;
+    }
+
+    .weather-icon svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .weather-name {
+      margin: -4px 0 clamp(12px, 2vh, 20px);
+      font-size: clamp(3rem, 7vw, 5.7rem);
+      line-height: 1;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+    }
+
+    .reset-button {
+      padding: 13px 34px;
+      border: 0;
+      border-radius: 999px;
+      color: white;
+      background: #78909c;
+      box-shadow: 0 5px 0 #455a64;
+      font: inherit;
+      font-size: clamp(1rem, 2.1vw, 1.45rem);
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .reset-button:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #455a64;
+    }
+
+    .error-message {
+      max-width: 760px;
+      margin: 22px 0 0;
+      color: #c62828;
+      font-size: clamp(1rem, 2.2vw, 1.45rem);
+      font-weight: 800;
+      line-height: 1.6;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @keyframes rotateSun {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes floatCloud {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    @keyframes fallRain {
+      from { transform: translateY(-5px); opacity: 1; }
+      to { transform: translateY(15px); opacity: 0; }
+    }
+
+    @keyframes fallSnow {
+      0% { transform: translateY(-4px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(14px) rotate(120deg); opacity: 0.2; }
+    }
+
+    .sun-rays {
+      transform-origin: 50px 50px;
+      animation: rotateSun 14s linear infinite;
+    }
+
+    .cloud {
+      animation: floatCloud 3s ease-in-out infinite;
+    }
+
+    .rain {
+      animation: fallRain 0.85s linear infinite;
+    }
+
+    .rain:nth-child(2) { animation-delay: 0.2s; }
+    .rain:nth-child(3) { animation-delay: 0.4s; }
+
+    .snow {
+      transform-origin: center;
+      animation: fallSnow 1.5s linear infinite;
+    }
+
+    .snow:nth-child(2) { animation-delay: 0.35s; }
+    .snow:nth-child(3) { animation-delay: 0.7s; }
+
+    /* 縦向きで開いたときの案内 */
+    .rotate-notice {
+      display: none;
+    }
+
+    @media (orientation: portrait) {
+      .app {
+        opacity: 0.2;
+      }
+
+      .rotate-notice {
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 30px;
+        text-align: center;
+        color: #263238;
+        background: rgba(223, 246, 255, 0.96);
+        font-size: clamp(1.6rem, 6vw, 2.5rem);
+        font-weight: 800;
+        line-height: 1.6;
+      }
+    }
+
+    @media (max-height: 520px) and (orientation: landscape) {
+      .app {
+        height: 96dvh;
+        padding-top: 10px;
+        padding-bottom: 10px;
+      }
+
+      h1 {
+        font-size: clamp(1.8rem, 4.3vw, 3rem);
+      }
+
+      .check-button {
+        min-height: 72px;
+      }
+
+      .guide {
+        margin-top: 14px;
+      }
+
+      .weather-icon {
+        width: 235px;
+        height: 235px;
+        min-width: 0;
+        min-height: 0;
+      }
+
+      .weather-name {
+        font-size: clamp(2.6rem, 6vw, 4.5rem);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app" aria-live="polite">
+    <header class="header">
+      <h1>きょうのてんき</h1>
+
+      <div class="header-info">
+        <div class="location">みえけん つし</div>
+        <div class="date" id="dateDisplay">--がつ --にち（--ようび）</div>
+      </div>
+    </header>
+
+    <section class="start-area" id="startArea">
+      <button
+        type="button"
+        class="check-button"
+        id="checkButton"
+        onclick="fetchWeather()">
+        てんきをしらべる
+      </button>
+
+      <p class="guide" id="guideMessage">ボタンを おしてね！</p>
+      <p class="error-message hidden" id="errorMessage"></p>
+    </section>
+
+    <section class="result-area hidden" id="resultArea">
+      <div class="weather-icon" id="weatherIcon" aria-hidden="true"></div>
+      <div class="weather-name" id="weatherName">--</div>
+
+      <button
+        type="button"
+        class="reset-button"
+        onclick="resetWeather()">
+        はじめにもどる
+      </button>
+    </section>
+  </main>
+
+  <div class="rotate-notice">
+    タブレットを<br>よこむきに してね
+  </div>
+
+  <script>
+    // 三重県津市付近の座標
+    const TSU_LATITUDE = 34.7186;
+    const TSU_LONGITUDE = 136.5053;
+
+    const ICONS = {
+      sunny: `
+        <svg viewBox="0 0 100 100" role="img" aria-label="はれ">
+          <g class="sun-rays">
+            <circle cx="50" cy="50" r="39"
+              fill="#FFD54F"
+              stroke="#FFB300"
+              stroke-width="4"
+              stroke-dasharray="7 7"/>
+          </g>
+          <circle cx="50" cy="50" r="28" fill="#FFB52E"/>
+          <circle cx="41" cy="46" r="3.5" fill="#4E342E"/>
+          <circle cx="59" cy="46" r="3.5" fill="#4E342E"/>
+          <path d="M42 57 Q50 65 58 57"
+            fill="none"
+            stroke="#4E342E"
+            stroke-width="3"
+            stroke-linecap="round"/>
+          <circle cx="36" cy="54" r="3.5" fill="#FF8A65" opacity="0.65"/>
+          <circle cx="64" cy="54" r="3.5" fill="#FF8A65" opacity="0.65"/>
+        </svg>`,
+
+      cloudy: `
+        <svg viewBox="0 0 100 100" role="img" aria-label="くもり">
+          <g class="cloud">
+            <circle cx="37" cy="48" r="20" fill="#CFD8DC"/>
+            <circle cx="57" cy="40" r="25" fill="#CFD8DC"/>
+            <circle cx="74" cy="53" r="18" fill="#CFD8DC"/>
+            <rect x="23" y="48" width="65" height="27" rx="14" fill="#CFD8DC"/>
+            <circle cx="43" cy="58" r="3.5" fill="#455A64"/>
+            <circle cx="59" cy="58" r="3.5" fill="#455A64"/>
+            <path d="M45 68 Q51 64 57 68"
+              fill="none"
+              stroke="#455A64"
+              stroke-width="3"
+              stroke-linecap="round"/>
+          </g>
+        </svg>`,
+
+      rainy: `
+        <svg viewBox="0 0 100 100" role="img" aria-label="あめ">
+          <g class="cloud">
+            <circle cx="37" cy="38" r="19" fill="#90A4AE"/>
+            <circle cx="57" cy="31" r="24" fill="#90A4AE"/>
+            <circle cx="74" cy="43" r="17" fill="#90A4AE"/>
+            <rect x="23" y="39" width="65" height="25" rx="13" fill="#90A4AE"/>
+            <circle cx="43" cy="49" r="3.5" fill="#263238"/>
+            <circle cx="59" cy="49" r="3.5" fill="#263238"/>
+            <path d="M46 58 Q51 54 56 58"
+              fill="none"
+              stroke="#263238"
+              stroke-width="3"
+              stroke-linecap="round"/>
+          </g>
+          <line class="rain" x1="35" y1="70" x2="30" y2="82"
+            stroke="#29B6F6" stroke-width="5" stroke-linecap="round"/>
+          <line class="rain" x1="53" y1="70" x2="48" y2="82"
+            stroke="#29B6F6" stroke-width="5" stroke-linecap="round"/>
+          <line class="rain" x1="71" y1="70" x2="66" y2="82"
+            stroke="#29B6F6" stroke-width="5" stroke-linecap="round"/>
+        </svg>`,
+
+      snowy: `
+        <svg viewBox="0 0 100 100" role="img" aria-label="ゆき">
+          <g class="cloud">
+            <circle cx="37" cy="36" r="19" fill="#B0BEC5"/>
+            <circle cx="57" cy="29" r="24" fill="#B0BEC5"/>
+            <circle cx="74" cy="41" r="17" fill="#B0BEC5"/>
+            <rect x="23" y="37" width="65" height="25" rx="13" fill="#B0BEC5"/>
+            <circle cx="43" cy="47" r="3.5" fill="#37474F"/>
+            <circle cx="59" cy="47" r="3.5" fill="#37474F"/>
+            <circle cx="51" cy="56" r="3" fill="#FF8A65"/>
+          </g>
+          <text class="snow" x="29" y="82" font-size="18" fill="#81D4FA">＊</text>
+          <text class="snow" x="47" y="88" font-size="20" fill="#81D4FA">＊</text>
+          <text class="snow" x="67" y="82" font-size="18" fill="#81D4FA">＊</text>
+        </svg>`
+    };
+
+    function setToday() {
+      const now = new Date();
+
+      const month = now.getMonth() + 1;
+      const date = now.getDate();
+      const days = [
+        "にちようび",
+        "げつようび",
+        "かようび",
+        "すいようび",
+        "もくようび",
+        "きんようび",
+        "どようび"
+      ];
+
+      document.getElementById("dateDisplay").textContent =
+        `${month}がつ ${date}にち（${days[now.getDay()]}）`;
+    }
+
+    function getWeatherInfo(code) {
+      // WMO天気コードを、教材向けの4種類にまとめる
+      if (code === 0) {
+        return {
+          name: "はれ",
+          icon: ICONS.sunny,
+          background: "#fff6bd"
+        };
+      }
+
+      if (code >= 1 && code <= 3) {
+        return {
+          name: "くもり",
+          icon: ICONS.cloudy,
+          background: "#e9f0f3"
+        };
+      }
+
+      if (
+        (code >= 51 && code <= 67) ||
+        (code >= 80 && code <= 82) ||
+        (code >= 95 && code <= 99)
+      ) {
+        return {
+          name: "あめ",
+          icon: ICONS.rainy,
+          background: "#dff2ff"
+        };
+      }
+
+      if (
+        (code >= 71 && code <= 77) ||
+        (code >= 85 && code <= 86)
+      ) {
+        return {
+          name: "ゆき",
+          icon: ICONS.snowy,
+          background: "#edf4ff"
+        };
+      }
+
+      return {
+        name: "くもり",
+        icon: ICONS.cloudy,
+        background: "#e9f0f3"
+      };
+    }
+
+    async function fetchWeather() {
+      const checkButton = document.getElementById("checkButton");
+      const guideMessage = document.getElementById("guideMessage");
+      const errorMessage = document.getElementById("errorMessage");
+
+      checkButton.disabled = true;
+      checkButton.textContent = "しらべているよ…";
+      guideMessage.textContent = "きょうの てんきを しらべています";
+      errorMessage.classList.add("hidden");
+      errorMessage.textContent = "";
+
+      const parameters = new URLSearchParams({
+        latitude: TSU_LATITUDE,
+        longitude: TSU_LONGITUDE,
+        daily: "weather_code",
+        timezone: "Asia/Tokyo",
+        forecast_days: "1"
+      });
+
+      const apiUrl =
+        `https://api.open-meteo.com/v1/forecast?${parameters.toString()}`;
+
+      try {
+        const response = await fetch(apiUrl, {
+          method: "GET",
+          cache: "no-store"
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+        const weatherCode = data?.daily?.weather_code?.[0];
+
+        if (typeof weatherCode !== "number") {
+          throw new Error("天気コードを取得できませんでした");
+        }
+
+        showWeather(getWeatherInfo(weatherCode));
+      } catch (error) {
+        console.error(error);
+
+        checkButton.disabled = false;
+        checkButton.textContent = "てんきをしらべる";
+        guideMessage.textContent = "もういちど ボタンを おしてね";
+
+        errorMessage.textContent =
+          "てんきのサイトに つながりませんでした。せんせいに しらせてね。";
+        errorMessage.classList.remove("hidden");
+      }
+    }
+
+    function showWeather(weather) {
+      document.getElementById("weatherIcon").innerHTML = weather.icon;
+      document.getElementById("weatherName").textContent = weather.name;
+
+      document.getElementById("startArea").classList.add("hidden");
+      document.getElementById("resultArea").classList.remove("hidden");
+
+      document.body.style.backgroundColor = weather.background;
+    }
+
+    function resetWeather() {
+      document.getElementById("resultArea").classList.add("hidden");
+      document.getElementById("startArea").classList.remove("hidden");
+
+      const checkButton = document.getElementById("checkButton");
+      checkButton.disabled = false;
+      checkButton.textContent = "てんきをしらべる";
+
+      document.getElementById("guideMessage").textContent =
+        "ボタンを おしてね！";
+
+      document.getElementById("errorMessage").classList.add("hidden");
+      document.getElementById("errorMessage").textContent = "";
+
+      document.body.style.backgroundColor = "#dff6ff";
+    }
+
+    setToday();
+  </script>
+</body>
+</html>
